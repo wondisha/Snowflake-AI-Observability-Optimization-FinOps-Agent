@@ -1,4 +1,5 @@
-# ❄️ Snowflake Query Optimization Agent
+# ❄️ Snowflake-AI-Observability-Optimization-FinOps-Agent
+
 
 An intelligent, agentic AI system for comprehensive Snowflake database analysis, query optimization, and cost reduction.
 
