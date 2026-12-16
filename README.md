@@ -1,383 +1,227 @@
-# ❄️ Snowflake-AI-Observability-Optimization-FinOps-Agent
+# ❄️ Snowflake AI Observability, Optimization & FinOps Agent
 
+An open-source assistant that finds what is slowing down your Snowflake account or costing you money, explains why, and fixes it **only after you approve each change**.
 
-An intelligent, agentic AI system for comprehensive Snowflake database analysis, query optimization, and cost reduction.
+Four analyzers read your account's query history, tables and warehouse usage. Claude ranks the findings and writes recommendations with SQL. A chat agent then investigates problems with read-only metadata queries and proposes fixes, which run only after you answer **yes**.
 
-## 🎯 Features
-
-### Core Analysis Capabilities
-- **Query Performance Analysis**: Identify slow and expensive queries with actionable optimization recommendations
-- **Schema Optimization**: Analyze table structures, clustering keys, and data type efficiency
-- **Cost Optimization**: Calculate potential savings and identify cost reduction opportunities
-- **Workload Pattern Detection**: Understand usage patterns, peak hours, and resource distribution
-- **Anomaly Detection**: Flag unusual query patterns that could indicate issues
-- **Query Insights Caching**: Avoid redundant analysis of identical queries
-- **Benchmarking**: Track optimization metrics over time
-
-### Agentic Features
-- **LLM-Powered Orchestration**: Uses Claude AI to synthesize insights and provide intelligent recommendations
-- **Interactive Chat Interface**: Ask questions about optimization strategies
-- **Health Checks**: Verify Snowflake connectivity before analysis
-- **Detailed Logging**: Track all analysis decisions for debugging and audit
-
-## 📋 Quick Start
-
-### Option A: Docker (Recommended for Production)
-
-The easiest way to run - no Python installation issues:
-
-```bash
-docker-compose run -it snowflake-optimizer python main.py chat
-```
-
-See [DOCKER_SETUP.md](DOCKER_SETUP.md) for detailed instructions.
-
-### Option B: Local Installation
-
-```bash
-cd snowflake_query_optimizer
-pip install -r requirements.txt
-```
-
-### 2. Configuration
-
-Copy `.env.example` to `.env` and add your Snowflake credentials:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your credentials:
-
-```env
-SNOWFLAKE_ACCOUNT=your_account_id
-SNOWFLAKE_USER=your_username
-SNOWFLAKE_PASSWORD=your_password
-SNOWFLAKE_DATABASE=your_database
-SNOWFLAKE_WAREHOUSE=COMPUTE_WH
-ANTHROPIC_API_KEY=your_anthropic_api_key
-```
-
-### 3. Run Analysis
-
-#### Full Comprehensive Analysis
-```bash
-python main.py analyze
-```
-
-This performs complete analysis and uses Claude AI to generate prioritized recommendations.
-
-#### Query Performance Analysis
-```bash
-python main.py query-insights
-```
-
-Shows:
-- Slow-running queries (>5 seconds)
-- Expensive queries (by credit consumption)
-- Query anti-patterns (SELECT *, inefficient JOINs, etc.)
-
-#### Schema Analysis
-```bash
-python main.py schema-check
-```
-
-Shows:
-- Table optimization opportunities
-- Clustering key recommendations
-- Data type efficiency issues
-
-#### Cost Optimization Report
-```bash
-python main.py cost-report
-```
-
-Shows:
-- Potential weekly/annual savings
-- Warehouse efficiency issues
-- Storage optimization opportunities
-- Per-query cost analysis
-
-#### Workload Pattern Analysis
-```bash
-python main.py workload-analysis
-```
-
-Shows:
-- User workload patterns
-- Database usage distribution
-- Peak usage hours
-- Warehouse utilization trends
-
-#### Interactive Chat
-```bash
-python main.py chat
-```
-
-Have an interactive conversation about Snowflake optimization strategies.
-
-#### Health Check
-```bash
-python main.py health-check
-```
-
-Verify Snowflake connection is working.
-
-## 🏗️ Architecture
-
-### Core Components
-
-**Snowflake Connector** (`snowflake/connector.py`)
-- Connection pooling and lifecycle management
-- Methods to fetch: query history, table metadata, warehouse usage
-- Specialized queries for performance and cost analysis
-
-**Analysis Agents**
-- `query_analyzer.py`: Performance and anti-pattern detection
-- `schema_analyzer.py`: Table structure and clustering recommendations
-- `cost_analyzer.py`: Credit usage and storage cost analysis
-- `workload_analyzer.py`: Usage pattern and trend analysis
-
-**LLM Orchestrator** (`agents/orchestrator.py`)
-- Coordinates all analyzers
-- Uses Claude API for intelligent synthesis
-- Provides interactive chat capability
-- Generates prioritized recommendations
-
-**CLI Interface** (`main.py`)
-- Click-based command-line interface
-- Multiple analysis modes
-- Interactive chat
-- Health checks
-
-## 📊 Analysis Details
-
-### Query Performance Analysis
-- **Slow Queries**: Execution time > 5 seconds
-- **Scan Efficiency**: Rows scanned vs. rows produced ratio
-- **Cost Analysis**: Credits consumed per query
-- **Pattern Detection**: Common anti-patterns in SQL
-
-**Recommendations Include:**
-- WHERE clause optimization
-- JOIN condition improvements
-- Clustering key suggestions
-- Index and partitioning strategies
-
-### Schema Analysis
-- **Large Table Detection**: Tables > 1GB
-- **Clustering Efficiency**: Tables that would benefit from clustering keys
-- **Data Type Optimization**: Oversized VARCHARs and other inefficiencies
-- **Storage Optimization**: Data archiving opportunities
-
-### Cost Analysis
-- **Warehouse Efficiency**: Idle time and auto-scaling opportunities
-- **Query Costs**: Top expensive queries and cost per row
-- **Storage Costs**: Size reduction through archiving
-- **Projected Savings**: Weekly and annual cost reduction estimates
-
-### Workload Analysis
-- **User Patterns**: High-credit users, error rates
-- **Database Distribution**: Usage by database
-- **Temporal Patterns**: Peak usage hours
-- **Warehouse Distribution**: Utilization across warehouses
-
-## 🔧 Configuration Options
-
-Edit `.env` to customize:
-
-| Option | Default | Description |
-|--------|---------|-------------|
-| `DEBUG` | false | Enable debug logging |
-| `LOG_LEVEL` | INFO | Logging verbosity |
-| `CACHE_ENABLED` | true | Cache query insights |
-| `CACHE_TTL_HOURS` | 24 | Cache expiration (hours) |
-| `MAX_ANALYSIS_QUERIES` | 100 | Max queries per analysis |
-
-## 📈 Typical Output
-
-```
-================================================================================
-📊 SNOWFLAKE OPTIMIZATION ANALYSIS REPORT
-================================================================================
-
-📌 Issues Found: 47
-🚨 Critical Issues: 3
-💰 Potential Weekly Savings: $1,234.50
-💰 Potential Annual Savings: $64,194.00
-
-================================================================================
-
-🤖 AI RECOMMENDATIONS:
-
-Based on the comprehensive analysis of your Snowflake database, here are the
-top 3 immediate actions:
-
-1. **Add Clustering Key to `events_table`** (Critical Priority)
-   - Issue: Table is 50GB with 500M+ rows, no clustering strategy
-   - Action: ALTER TABLE events_table CLUSTER BY (event_date, user_id);
-   - Impact: 60% faster queries, $200/week savings
-   
-2. **Optimize Query #q_xyz_12345** (High Priority)
-   - Issue: Consumes 150 credits/run, scans 2B rows, produces 1M rows
-   - Action: Add WHERE predicates to reduce scan by 90%
-   - Impact: $50/week savings, 10x faster execution
-
-3. **Reduce Warehouse Size** (High Priority)
-   - Issue: Warehouse has 40% idle time
-   - Action: Reduce from XLARGE to MEDIUM with auto-scaling
-   - Impact: $100/week savings, same performance
-```
-
-## 🛠️ Advanced Usage
-
-### Python API
-
-```python
-from config import get_config
-from snowflake.connector import SnowflakeConnector
-from agents.query_analyzer import QueryAnalyzer
-from agents.orchestrator import LLMOrchestrator
-
-config = get_config()
-connector = SnowflakeConnector(config["snowflake"])
-
-# Analyze slow queries
-analyzer = QueryAnalyzer(connector)
-insights = analyzer.analyze_slow_queries()
-for insight in insights:
-    print(f"{insight.query_id}: {insight.recommendation}")
-
-connector.close()
-```
-
-### Extending Analyzers
-
-Add custom analysis by extending base analyzer classes:
-
-```python
-class CustomAnalyzer:
-    def __init__(self, connector):
-        self.connector = connector
-    
-    def analyze(self):
-        # Your custom analysis logic
-        pass
-```
-
-## 📝 Logging
-
-Logs are saved and printed to console. Enable debug mode in `.env`:
-
-```env
-DEBUG=true
-LOG_LEVEL=DEBUG
-```
-
-View detailed logs:
-```bash
-tail -f snowflake_optimizer.log
-```
-
-## 🔐 Security
-
-### Credential Management (IMPORTANT)
-- ⚠️ **Never commit** `.env` file to version control
-- ✅ `.env` is listed in `.gitignore` and won't be tracked
-- ✅ Always use `.env.example` as your template
-- ✅ Regenerate credentials if ever exposed
-
-### Best Practices
-- Snowflake connections use encrypted authentication
-- API keys stored securely in environment variables only
-- For production: Use Snowflake key-pair authentication (not password)
-- Rotate credentials regularly
-- Use separate Snowflake users per environment (dev/staging/prod)
-
-## 🤝 Integration
-
-### Azure Functions Deployment
-Deploy as scheduled Azure Function for continuous monitoring:
-```bash
-func init MyOptimizer --python
-cp -r snowflake_query_optimizer MyOptimizer/
-# Configure function_app.py with Timer trigger
-```
-
-### CI/CD Pipeline
-Run analysis in GitHub Actions or Azure Pipelines:
-```yaml
-- name: Run Snowflake Analysis
-  run: |
-    pip install -r snowflake_query_optimizer/requirements.txt
-    python snowflake_query_optimizer/main.py analyze
-```
-
-## 🧪 Testing
-
-```bash
-# Run tests
-python -m pytest tests/
-
-# Specific test
-python -m pytest tests/test_agents.py::test_query_analyzer
-```
-
-## 📊 Examples
-
-### Cost Savings Example
-Analysis identified:
-- **5 slow queries** consuming 200 credits/day
-- **Missing 3 clustering keys** causing 2B row scans
-- **Oversized warehouse** running 60% idle
-
-**Recommendation**: Add clustering + optimize queries + resize warehouse
-**Potential Savings**: $500/week ($26,000/year)
-**Time to Implement**: 4 hours
-
-## 🚀 Roadmap
-
-- [ ] Integration with Snowflake Query Acceleration
-- [ ] Machine learning-based anomaly detection
-- [ ] Automated query rewriting suggestions
-- [ ] Real-time alerts for performance degradation
-- [ ] Cost tracking dashboard
-- [ ] Integration with Slack/Teams for notifications
-
-## 📞 Support
-
-For issues or questions:
-1. Check logs: `DEBUG=true LOG_LEVEL=DEBUG python main.py analyze`
-2. Verify credentials: `python main.py health-check`
-3. Review Snowflake account permissions (requires ACCOUNTADMIN role for QUERY_HISTORY)
-
-## 📄 Documentation
-
-- **[CHANGELOG.md](CHANGELOG.md)** - Release notes and version history
-- **[SECURITY.md](SECURITY.md)** - Security best practices and production deployment
-- **[DOCKER_SETUP.md](DOCKER_SETUP.md)** - Docker containerization guide
-- **[LICENSE](LICENSE)** - MIT License
-- **[VERSION](VERSION)** - Current version (v1.0.0)
-
-## 🚀 Deployment
-
-### Production Checklist
-See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for pre-release verification.
-
-### Secure Deployment
-Follow [SECURITY.md](SECURITY.md) for:
-- Credential management strategies
-- Production deployment options (Azure Key Vault, Snowflake key-pair auth)
-- Incident response procedures
-
-## 📌 License
-
-MIT License - See [LICENSE](LICENSE) file for details
+> Savings figures are estimates to help you prioritize. Measure before and after when you apply a change.
 
 ---
 
-**Start optimizing your Snowflake database today! 🚀**
+## What it does
+
+### Analysis
+
+| Analyzer | What it checks |
+|---|---|
+| **Queries** | Queries slower than 5 seconds, the most expensive queries, rows scanned vs. rows returned, and anti-patterns (`SELECT *`, inefficient joins) |
+| **Schema** | Tables over 1 GB that could use a clustering key, oversized `VARCHAR` columns, and data that could be archived |
+| **Cost** | Warehouse idle time and sizing, the costliest queries, storage, and estimated weekly and annual savings |
+| **Workload** | Heavy users and error rates, usage by database, peak hours, and load across warehouses |
+
+`python main.py analyze` runs all four and sends the summaries to Claude, which returns prioritized recommendations.
+
+### The chat agent
+
+`python main.py chat` runs an analysis first, then opens a conversation that already knows the results. Ask something like *"Why was the nightly load slow?"* and the agent will:
+
+1. **Investigate** with its own read-only queries: query history, spilling, warehouse load, `EXPLAIN` plans, clustering information.
+2. **Explain the root cause** with the evidence it found.
+3. **Propose a fix** as exact SQL with a reason. The terminal shows it and asks `Run this statement? [y/N]`. The default is **no**.
+4. **Verify** the result after an approved fix, or suggest alternatives if you reject it.
+
+### Safety limits on the agent
+
+The checks live in [`agents/sql_guards.py`](agents/sql_guards.py):
+
+- **Investigation can read only metadata:** `SNOWFLAKE.ACCOUNT_USAGE`, `INFORMATION_SCHEMA` views and table functions, and `SHOW` / `DESCRIBE` / `EXPLAIN`. Queries against business tables are rejected, so customer rows never reach the model. `RESULT_SCAN` is blocked too.
+- **No hidden side effects.** Only read-only `SYSTEM$` functions are allowed: `SYSTEM$CLUSTERING_INFORMATION`, `SYSTEM$CLUSTERING_DEPTH`, `SYSTEM$ESTIMATE_QUERY_ACCELERATION` and `SYSTEM$EXPLAIN_PLAN_JSON`. Functions such as `SYSTEM$CANCEL_QUERY` and `SYSTEM$ABORT_SESSION` are rejected.
+- **Literals are redacted.** Values in query text (`WHERE email = 'jane@company.com'`) become `?` before results are sent to Claude.
+- **Fixes come from an allowlist:** warehouse settings, clustering keys and reclustering, search optimization, retention settings, `CREATE MATERIALIZED VIEW`, and resource monitors. `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE` and `CREATE OR REPLACE` are refused before you are asked, regardless of spacing or case.
+- **One statement at a time.** Multi-statement SQL is rejected.
+
+---
+
+## Quick start
+
+### Option A: Docker (recommended)
+
+No local Python setup needed:
 
 ```bash
-python main.py analyze
+git clone https://github.com/wondisha/Snowflake-AI-Observability-Optimization-FinOps-Agent.git
+cd Snowflake-AI-Observability-Optimization-FinOps-Agent
+cp .env.example .env        # then fill in your values (see Configuration)
+docker-compose run -it snowflake-optimizer python main.py health-check
+docker-compose run -it snowflake-optimizer python main.py chat
 ```
+
+See [DOCKER_SETUP.md](DOCKER_SETUP.md) for details.
+
+### Option B: Local Python (3.11 recommended)
+
+Use a virtual environment so packages install into the same Python that runs the app:
+
+```bash
+git clone https://github.com/wondisha/Snowflake-AI-Observability-Optimization-FinOps-Agent.git
+cd Snowflake-AI-Observability-Optimization-FinOps-Agent
+
+python -m venv .venv
+source .venv/Scripts/activate      # Windows (Git Bash)
+# .venv\Scripts\activate           # Windows (PowerShell / cmd)
+# source .venv/bin/activate        # macOS / Linux
+
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+cp .env.example .env               # then fill in your values
+python main.py health-check
+```
+
+Run `source .venv/Scripts/activate` again in every new terminal, or call `.venv/Scripts/python main.py ...` directly.
+
+> **Windows:** avoid the Microsoft Store version of Python. It can block DLLs the Snowflake connector needs. Use Python from python.org, or Docker. Always install with `python -m pip`, not plain `pip`, so packages land in the right interpreter.
+
+---
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill in:
+
+| Variable | Required | Description |
+|---|---|---|
+| `SNOWFLAKE_ACCOUNT` | Yes | Account identifier, e.g. `myorg-myaccount`. No `https://` and no `.snowflakecomputing.com` |
+| `SNOWFLAKE_USER` | Yes | Your Snowflake **login name**. Check with `SELECT CURRENT_USER();` |
+| `SNOWFLAKE_PASSWORD` | Yes | Password or a programmatic access token. Wrap it in single quotes if it contains `#`, `$` or spaces |
+| `SNOWFLAKE_DATABASE` | Yes | A database your role can use. Needed for `INFORMATION_SCHEMA` checks |
+| `SNOWFLAKE_WAREHOUSE` | Yes | Warehouse for the analysis queries |
+| `SNOWFLAKE_ROLE` | Recommended | Role to use (see Snowflake permissions). If blank, your user's default role is used |
+| `SNOWFLAKE_SCHEMA` | No | Default `PUBLIC` |
+| `ANTHROPIC_API_KEY` | Yes | Key from console.anthropic.com |
+| `LLM_MODEL` | Yes | A current Claude model, e.g. `claude-opus-5-5` or `claude-sonnet-5-5` |
+| `LLM_TEMPERATURE` | No | Default `0.7` |
+| `LLM_MAX_TOKENS` | No | Default `2048` |
+| `MAX_ANALYSIS_QUERIES` | No | Queries per analysis, default `100` |
+| `DEBUG`, `LOG_LEVEL` | No | Set `DEBUG=true`, `LOG_LEVEL=DEBUG` for verbose logs |
+
+`.env` and `.venv/` are in `.gitignore`. Never commit credentials.
+
+### Snowflake permissions
+
+The role in `SNOWFLAKE_ROLE` needs to:
+
+```sql
+-- Read ACCOUNT_USAGE (query history, warehouse metering, etc.)
+GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE TO ROLE optimizer_role;
+
+-- Use your database and warehouse
+GRANT USAGE ON DATABASE your_database TO ROLE optimizer_role;
+GRANT USAGE ON ALL SCHEMAS IN DATABASE your_database TO ROLE optimizer_role;
+GRANT USAGE ON WAREHOUSE your_warehouse TO ROLE optimizer_role;
+```
+
+A dedicated role is safer than `ACCOUNTADMIN`. To let the agent **apply** approved fixes, the role also needs the matching privileges, such as `MODIFY` on a warehouse or `OWNERSHIP` on a table for clustering keys. Without them, fixes fail safely with a permissions error.
+
+`ACCOUNT_USAGE` views can lag by up to about 45 minutes, so very recent queries may not appear yet.
+
+---
+
+## Commands
+
+```bash
+python main.py health-check       # verify the Snowflake connection
+python main.py analyze            # full analysis with AI recommendations
+python main.py chat               # chat agent: investigate, propose, approve, verify
+python main.py query-insights     # slow and expensive queries
+python main.py schema-check       # clustering, data types, large tables
+python main.py cost-report        # warehouse efficiency and estimated savings
+python main.py workload-analysis  # users, databases, peak hours, warehouses
+```
+
+Type `exit`, `quit` or `bye` to leave the chat.
+
+---
+
+## Architecture
+
+```
+Snowflake account
+   ↓
+sf_connector/connector.py      ACCOUNT_USAGE query and warehouse history, INFORMATION_SCHEMA tables
+   ↓
+agents/query_analyzer.py       performance, anti-patterns
+agents/schema_analyzer.py      clustering, data types, storage
+agents/cost_analyzer.py        warehouse efficiency, query and storage cost
+agents/workload_analyzer.py    users, databases, peak hours, warehouses
+   ↓
+agents/orchestrator.py         Claude: ranked recommendations + chat agent (tools)
+agents/sql_guards.py           read-only and fix allowlist checks, literal redaction
+   ↓
+main.py                        Click CLI, approval prompt for fixes
+```
+
+| Path | Purpose |
+|---|---|
+| `main.py` | CLI entry point and the approval prompt |
+| `config.py` | Settings loaded from `.env` |
+| `sf_connector/` | Snowflake connection and queries |
+| `agents/` | Analyzers, orchestrator, SQL guards |
+| `utils/formatting.py` | Report formatting |
+| `tests/` | Guard checks and validation |
+
+---
+
+## Testing
+
+```bash
+python tests/sql_guards_checks.py   # 35 checks for the agent's SQL guards
+python main.py health-check         # live connection check
+```
+
+Before relying on the agent, try a few chats against a non-production account, including one that should be refused (for example, asking it to read rows from a business table) and one fix you reject.
+
+---
+
+## Troubleshooting
+
+| Error | Cause and fix |
+|---|---|
+| `ModuleNotFoundError: No module named 'click'` | Packages were installed into a different Python. Activate `.venv` and use `python -m pip install -r requirements.txt` |
+| `Missing required parameter 'account'` | `.env` is missing or not filled in. Copy `.env.example` to `.env` in the project folder |
+| `Incorrect username or password was specified` | Check the login name (`SELECT CURRENT_USER();`) and quote passwords with special characters. If your user signs in with SSO or MFA, use a programmatic access token as the password |
+| `This session does not have a current database` | `SNOWFLAKE_DATABASE` is blank, wrong, or not usable by `SNOWFLAKE_ROLE`. Grant `USAGE` on the database |
+| `401 Invalid bearer token` / `ANTHROPIC_API_KEY is invalid` | Wrong or revoked key, or another `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_API_KEY` set in your system environment overriding `.env` (check `env \| grep -i anthropic`) |
+| Model not found | Set `LLM_MODEL` to a current Claude model |
+| `Anthropic credit balance is too low` | Add credits in the Anthropic Console |
+| `FutureWarning: enable_server_session_keep_alive_auto_detection` / `failed to load region from IMDS` | Harmless connector notices. Ignore them |
+
+---
+
+## Known limitations
+
+- Savings are **estimates** based on simple assumptions, not measured results.
+- Per-query credit cost is limited: `QUERY_HISTORY` has no per-query credits column. `ACCOUNT_USAGE.QUERY_ATTRIBUTION_HISTORY` is the planned source.
+- Approved fixes run with the same Snowflake role as the read-only investigation. Use a role with only the privileges you want the agent to be able to apply.
+- `cost_tracker.py`, `notifications.py`, `enhanced_dashboard.py` and `QueryAnalyzer.anomaly_detection()` are experimental and not yet connected to the CLI.
+
+## Roadmap
+
+- [ ] Per-query cost from `QUERY_ATTRIBUTION_HISTORY`
+- [ ] Separate, more privileged role used only for approved fixes
+- [ ] Cost tracking dashboard (wire up `enhanced_dashboard.py`)
+- [ ] Slack / Teams notifications (wire up `notifications.py`)
+- [ ] Anomaly detection in the analysis (wire up `anomaly_detection()`)
+- [ ] Scheduled runs with alerts on performance or cost regressions
+
+---
+
+## Documentation
+
+- [CHANGELOG.md](CHANGELOG.md): release notes
+- [SECURITY.md](SECURITY.md): credential management and production deployment
+- [DOCKER_SETUP.md](DOCKER_SETUP.md): container setup
+- [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md): pre-release checks
+
+## License
+
+MIT. See [LICENSE](LICENSE).
