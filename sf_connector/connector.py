@@ -63,14 +63,11 @@ class SnowflakeConnector:
             query_type,
             execution_time,
             total_elapsed_time,
-            rows_scanned,
+            bytes_scanned as rows_scanned,
             rows_produced,
             execution_status,
             start_time,
-            end_time,
-            queue_time,
-            compilation_time,
-            credits_used
+            end_time
         FROM snowflake.account_usage.query_history
         WHERE start_time >= CURRENT_TIMESTAMP - INTERVAL '{hours_back} hours'
         ORDER BY start_time DESC
@@ -102,10 +99,7 @@ class SnowflakeConnector:
         SELECT
             warehouse_name,
             DATE_TRUNC('HOUR', start_time) as hour,
-            SUM(credits_used) as credits_used,
-            SUM(compute_provisioned_time) as compute_time,
-            SUM(query_provisioned_time) as query_time,
-            SUM(waiting_provisioned_time) as waiting_time
+            SUM(credits_used) as credits_used
         FROM snowflake.account_usage.warehouse_metering_history
         WHERE start_time >= CURRENT_TIMESTAMP - INTERVAL '{hours_back} hours'
         GROUP BY warehouse_name, DATE_TRUNC('HOUR', start_time)
@@ -165,11 +159,8 @@ class SnowflakeConnector:
         query = f"""
         SELECT
             table_name,
-            clustering_key,
-            bytes_scanned,
-            bytes_scanned_by_subquery_predicate,
-            bytes_scanned_by_external_predicate
-        FROM snowflake.account_usage.tables
+            table_schema
+        FROM information_schema.tables
         WHERE table_name = '{table_name}'
         """
         results = self.execute_query(query)

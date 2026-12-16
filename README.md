@@ -1,4 +1,5 @@
-# ❄️ Snowflake Query Optimization Agent
+# ❄️ Snowflake-AI-Observability-Optimization-FinOps-Agent
+
 
 An intelligent, agentic AI system for comprehensive Snowflake database analysis, query optimization, and cost reduction.
 
@@ -21,7 +22,17 @@ An intelligent, agentic AI system for comprehensive Snowflake database analysis,
 
 ## 📋 Quick Start
 
-### 1. Installation
+### Option A: Docker (Recommended for Production)
+
+The easiest way to run - no Python installation issues:
+
+```bash
+docker-compose run -it snowflake-optimizer python main.py chat
+```
+
+See [DOCKER_SETUP.md](DOCKER_SETUP.md) for detailed instructions.
+
+### Option B: Local Installation
 
 ```bash
 cd snowflake_query_optimizer
@@ -39,12 +50,12 @@ cp .env.example .env
 Edit `.env` with your credentials:
 
 ```env
-SNOWFLAKE_ACCOUNT=ACCOUNT Identifier
-SNOWFLAKE_USER=
-SNOWFLAKE_PASSWORD=Password
-SNOWFLAKE_DATABASE=DB name
+SNOWFLAKE_ACCOUNT=your_account_id
+SNOWFLAKE_USER=your_username
+SNOWFLAKE_PASSWORD=your_password
+SNOWFLAKE_DATABASE=your_database
 SNOWFLAKE_WAREHOUSE=COMPUTE_WH
-ANTHROPIC_API_KEY=sk-ant-usr-1bRH-readme
+ANTHROPIC_API_KEY=your_anthropic_api_key
 ```
 
 ### 3. Run Analysis
@@ -270,10 +281,18 @@ tail -f snowflake_optimizer.log
 
 ## 🔐 Security
 
-- Credentials stored in `.env` (not version controlled)
-- Never commit `.env` file
+### Credential Management (IMPORTANT)
+- ⚠️ **Never commit** `.env` file to version control
+- ✅ `.env` is listed in `.gitignore` and won't be tracked
+- ✅ Always use `.env.example` as your template
+- ✅ Regenerate credentials if ever exposed
+
+### Best Practices
 - Snowflake connections use encrypted authentication
-- API keys stored securely
+- API keys stored securely in environment variables only
+- For production: Use Snowflake key-pair authentication (not password)
+- Rotate credentials regularly
+- Use separate Snowflake users per environment (dev/staging/prod)
 
 ## 🤝 Integration
 
@@ -332,9 +351,28 @@ For issues or questions:
 2. Verify credentials: `python main.py health-check`
 3. Review Snowflake account permissions (requires ACCOUNTADMIN role for QUERY_HISTORY)
 
-## 📄 License
+## 📄 Documentation
 
-MIT License - See LICENSE file for details
+- **[CHANGELOG.md](CHANGELOG.md)** - Release notes and version history
+- **[SECURITY.md](SECURITY.md)** - Security best practices and production deployment
+- **[DOCKER_SETUP.md](DOCKER_SETUP.md)** - Docker containerization guide
+- **[LICENSE](LICENSE)** - MIT License
+- **[VERSION](VERSION)** - Current version (v1.0.0)
+
+## 🚀 Deployment
+
+### Production Checklist
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for pre-release verification.
+
+### Secure Deployment
+Follow [SECURITY.md](SECURITY.md) for:
+- Credential management strategies
+- Production deployment options (Azure Key Vault, Snowflake key-pair auth)
+- Incident response procedures
+
+## 📌 License
+
+MIT License - See [LICENSE](LICENSE) file for details
 
 ---
 
